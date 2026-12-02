@@ -126,8 +126,8 @@ export async function GET(
           contentEncoded: sanitizeBody(r.body),
           pubDate:     pubDate(r),
           link:        `${baseUrl}/releases/${r.id}`,
-          category:    r.brand.name,
-          dcCreator:   r.brand.name,
+          category:    "Redação",
+          dcCreator:   "Redação",
           imageUrl:    r.imageUrl ?? null,
         }
       : {
@@ -135,7 +135,7 @@ export async function GET(
           title:       r.title,
           body:        sanitizeBody(r.body),
           summary:     r.summary ?? "",
-          author:      r.brand.name,
+          author:      "Redação",
           imageUrl:    r.imageUrl ?? null,
           publishedAt: r.publishedAt?.toISOString() ?? r.createdAt.toISOString(),
         }
@@ -161,7 +161,7 @@ export async function GET(
 
     if (isIG || isOGlobo) {
       const description = xmlEscape(htmlToPlainText(r.summary ?? r.body).slice(0, 500));
-      const categoryTag = `<category>${xmlEscape(r.brand.name)}</category>`;
+      const categoryTag = `<category>Redação</category>`;
       const mediaContent = r.imageUrl
         ? `<media:content url="${xmlEscape(r.imageUrl)}" type="image/jpeg"><media:credit>Divulgação</media:credit><media:text>${xmlEscape(r.title)}</media:text></media:content>`
         : "";
@@ -174,8 +174,8 @@ export async function GET(
       <pubDate>${pubDate(r)}</pubDate>
       <content:encoded><![CDATA[${sanitizeBody(r.body)}]]></content:encoded>
       ${categoryTag}
-      <dc:creator>${xmlEscape(r.brand.name)}</dc:creator>
-      <author>${xmlEscape(r.brand.name)}</author>
+      <dc:creator>Redação</dc:creator>
+      <author>Redação</author>
       ${mediaContent}
     </item>`;
     }
@@ -185,7 +185,7 @@ export async function GET(
       <title>${xmlEscape(r.title)}</title>
       <description><![CDATA[${sanitizeBody(r.body)}]]></description>
       <summary><![CDATA[${r.summary ?? ""}]]></summary>
-      <author>${xmlEscape(r.brand.name)}</author>
+      <author>Redação</author>
       <pubDate>${pubDate(r)}</pubDate>
       <guid isPermaLink="false">${r.id}</guid>
       <link>${baseUrl}/releases/${r.id}</link>
