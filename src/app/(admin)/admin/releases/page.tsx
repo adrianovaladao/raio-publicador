@@ -226,6 +226,7 @@ function ReleaseActions({ release, onSaved, onDeleted, onArchived, onUnpublished
   const [err, setErr] = useState("");
   const [ok, setOk] = useState("");
   const [copied, setCopied] = useState(false);
+  const [slugCopied, setSlugCopied] = useState(false);
 
   // ── Edição de conteúdo pelo admin ─────────────────────────────────────────
   const [editingContent, setEditingContent] = useState(false);
@@ -527,12 +528,23 @@ function ReleaseActions({ release, onSaved, onDeleted, onArchived, onUnpublished
                 {release.summary}
               </div>
             )}
-            <div style={{ background: "#f8f8f8", border: "1.5px solid #e8e8e8", borderRadius: 8, padding: "10px 16px", fontSize: 13, marginBottom: 8, display: "flex", alignItems: "center", gap: 8 }}>
-              <span style={{ fontWeight: 600, color: "#999", fontSize: 11, textTransform: "uppercase", letterSpacing: "0.05em", whiteSpace: "nowrap" }}>Slug</span>
-              <span style={{ color: "#555", fontFamily: "monospace", wordBreak: "break-all" }}>
-                {release.title.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9\s-]/g, "").trim().replace(/\s+/g, "-")}
-              </span>
-            </div>
+            {(() => {
+              const slug = release.title.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9\s-]/g, "").trim().replace(/\s+/g, "-");
+              return (
+                <div style={{ background: "#f8f8f8", border: "1.5px solid #e8e8e8", borderRadius: 8, padding: "10px 16px", fontSize: 13, marginBottom: 8, display: "flex", alignItems: "center", gap: 8 }}>
+                  <span style={{ fontWeight: 600, color: "#999", fontSize: 11, textTransform: "uppercase", letterSpacing: "0.05em", whiteSpace: "nowrap" }}>Slug</span>
+                  <span style={{ color: "#555", fontFamily: "monospace", wordBreak: "break-all", flex: 1 }}>{slug}</span>
+                  <button
+                    onClick={() => { navigator.clipboard.writeText(slug); setSlugCopied(true); setTimeout(() => setSlugCopied(false), 2000); }}
+                    style={{ background: "none", border: "none", cursor: "pointer", padding: "2px 6px", borderRadius: 4, color: slugCopied ? "#16A34A" : "#888", display: "flex", alignItems: "center", gap: 4, fontSize: 12, flexShrink: 0 }}
+                    title="Copiar slug"
+                  >
+                    {slugCopied ? <Check size={13} /> : <Copy size={13} />}
+                    {slugCopied ? "Copiado!" : "Copiar"}
+                  </button>
+                </div>
+              );
+            })()}
             <div
               style={{
                 background: "#fff", border: "1.5px solid #e8e8e8", borderRadius: 8,
