@@ -527,6 +527,12 @@ function ReleaseActions({ release, onSaved, onDeleted, onArchived, onUnpublished
                 {release.summary}
               </div>
             )}
+            <div style={{ background: "#f8f8f8", border: "1.5px solid #e8e8e8", borderRadius: 8, padding: "10px 16px", fontSize: 13, marginBottom: 8, display: "flex", alignItems: "center", gap: 8 }}>
+              <span style={{ fontWeight: 600, color: "#999", fontSize: 11, textTransform: "uppercase", letterSpacing: "0.05em", whiteSpace: "nowrap" }}>Slug</span>
+              <span style={{ color: "#555", fontFamily: "monospace", wordBreak: "break-all" }}>
+                {release.title.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9\s-]/g, "").trim().replace(/\s+/g, "-")}
+              </span>
+            </div>
             <div
               style={{
                 background: "#fff", border: "1.5px solid #e8e8e8", borderRadius: 8,
