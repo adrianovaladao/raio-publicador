@@ -49,6 +49,7 @@ function sanitizeBody(html: string): string {
     .trim();
 }
 
+
 function htmlToPlainText(html: string) {
   return html
     .replace(/<br\s*\/?>/gi, "\n")
@@ -128,7 +129,6 @@ export async function GET(
           link:        `${baseUrl}/releases/${r.id}`,
           category:    "Redação",
           dcCreator:   "Redação",
-          imageUrl:    r.imageUrl ?? null,
         }
       : {
           id:          r.id,
@@ -162,9 +162,6 @@ export async function GET(
     if (isIG || isOGlobo) {
       const description = xmlEscape(htmlToPlainText(r.summary ?? r.body).slice(0, 500));
       const categoryTag = `<category>Redação</category>`;
-      const mediaContent = r.imageUrl
-        ? `<media:content url="${xmlEscape(r.imageUrl)}" type="image/jpeg"><media:credit>Divulgação</media:credit><media:text>${xmlEscape(r.title)}</media:text></media:content>`
-        : "";
       return `
     <item>
       <title>${xmlEscape(r.title)}</title>
@@ -176,7 +173,6 @@ export async function GET(
       ${categoryTag}
       <dc:creator>Redação</dc:creator>
       <author>Redação</author>
-      ${mediaContent}
     </item>`;
     }
 
@@ -194,7 +190,7 @@ export async function GET(
   }).join("\n");
 
   const igNamespaces = (isIG || isOGlobo)
-    ? ` xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:media="http://search.yahoo.com/mrss/" xmlns:dc="http://purl.org/dc/elements/1.1/"`
+    ? ` xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:dc="http://purl.org/dc/elements/1.1/"`
     : "";
 
   const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"${igNamespaces}>\n  <channel>\n    <title>Raio Publicador — ${xmlEscape(vehicle.name)}</title>\n    <link>${baseUrl}</link>\n    <description>Releases publicados no Raio Publicador para ${xmlEscape(vehicle.name)}</description>\n    <language>pt-BR</language>\n    <lastBuildDate>${new Date().toUTCString()}</lastBuildDate>\n    ${items}\n  </channel>\n</rss>`;

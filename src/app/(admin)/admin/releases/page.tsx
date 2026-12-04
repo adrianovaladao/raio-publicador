@@ -3,7 +3,7 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import Image from "next/image";
 import { useUser } from "@clerk/nextjs";
-import { Crown, FileText, Trash2, ChevronDown, AlertTriangle, Clock, ExternalLink, Send, Copy, Download, Check, Calendar, ChevronLeft, ChevronRight, X, Archive, Pencil, RefreshCw } from "lucide-react";
+import { Crown, FileText, Trash2, ChevronDown, AlertTriangle, Clock, ExternalLink, Send, Copy, Download, Check, Calendar, ChevronLeft, ChevronRight, X, Archive, Pencil, RefreshCw, ImageIcon } from "lucide-react";
 import { exportDocx, exportPdf } from "@/lib/export-release";
 import { isAnyAdmin } from "@/lib/admin";
 import { RichEditor } from "@/components/editor/RichEditor";
@@ -227,6 +227,30 @@ function ReleaseActions({ release, onSaved, onDeleted, onArchived, onUnpublished
   const [ok, setOk] = useState("");
   const [copied, setCopied] = useState(false);
   const [slugCopied, setSlugCopied] = useState(false);
+
+  // ── Substituição de capa ──────────────────────────────────────────────────
+  const [coverUrl, setCoverUrl] = useState(release.imageUrl ?? "");
+  const [savingCover, setSavingCover] = useState(false);
+  const [coverOk, setCoverOk] = useState(false);
+
+  async function saveCover() {
+    setSavingCover(true); setErr(""); setOk("");
+    try {
+      const res = await fetch(`/api/admin/releases/${release.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ imageUrl: coverUrl || null }),
+      });
+      if (!res.ok) throw new Error(`Erro ${res.status}`);
+      setCoverOk(true);
+      setTimeout(() => setCoverOk(false), 2000);
+      onSaved();
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : "Erro ao salvar capa");
+    } finally {
+      setSavingCover(false);
+    }
+  }
 
   // ── Edição de conteúdo pelo admin ─────────────────────────────────────────
   const [editingContent, setEditingContent] = useState(false);
@@ -545,6 +569,36 @@ function ReleaseActions({ release, onSaved, onDeleted, onArchived, onUnpublished
                 </div>
               );
             })()}
+            {/* Substituição de capa */}
+            <div style={{ background: "#f8f8f8", border: "1.5px solid #e8e8e8", borderRadius: 8, padding: "10px 16px", marginBottom: 8 }}>
+              <span style={{ fontWeight: 600, color: "#999", fontSize: 11, textTransform: "uppercase", letterSpacing: "0.05em", display: "block", marginBottom: 8 }}>Imagem de capa</span>
+              <div style={{ display: "flex", gap: 10, alignItems: "flex-start" }}>
+                {coverUrl && (
+                  <div style={{ position: "relative", width: 80, height: 56, borderRadius: 6, border: "1px solid #e8e8e8", overflow: "hidden", flexShrink: 0 }}>
+                    <Image src={coverUrl} alt="Capa" fill style={{ objectFit: "cover" }} sizes="80px" />
+                  </div>
+                )}
+                <div style={{ flex: 1, display: "flex", gap: 6 }}>
+                  <input
+                    type="url"
+                    value={coverUrl}
+                    onChange={e => setCoverUrl(e.target.value)}
+                    placeholder="URL da imagem de capa (deixe vazio para usar a 1ª imagem do corpo)"
+                    className="input"
+                    style={{ flex: 1, fontSize: 12 }}
+                  />
+                  <button
+                    onClick={saveCover}
+                    disabled={savingCover}
+                    className="btn btn-sm"
+                    style={{ background: coverOk ? "#16A34A" : "#2563EB", color: "#fff", border: "none", display: "flex", alignItems: "center", gap: 4, flexShrink: 0 }}
+                  >
+                    {coverOk ? <><Check size={13} /> Salvo!</> : savingCover ? "Salvando…" : <><ImageIcon size={13} /> Salvar capa</>}
+                  </button>
+                </div>
+              </div>
+            </div>
+
             <div
               style={{
                 background: "#fff", border: "1.5px solid #e8e8e8", borderRadius: 8,
