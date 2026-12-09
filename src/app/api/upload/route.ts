@@ -11,9 +11,17 @@ export async function POST(req: Request) {
   const file = form.get("file") as File | null;
   if (!file) return NextResponse.json({ error: "Nenhum arquivo enviado" }, { status: 400 });
 
-  const ext = file.name.split(".").pop() ?? "png";
+  const ALLOWED_TYPES: Record<string, string> = {
+    "image/jpeg": "jpg",
+    "image/png":  "png",
+    "image/webp": "webp",
+    "image/gif":  "gif",
+  };
+  const ext = ALLOWED_TYPES[file.type];
+  if (!ext) return NextResponse.json({ error: "Tipo de arquivo não permitido. Use JPEG, PNG, WebP ou GIF." }, { status: 400 });
+  if (file.size > 10 * 1024 * 1024) return NextResponse.json({ error: "Arquivo muito grande. Máximo 10MB." }, { status: 400 });
   try {
-    const blob = await put(`logos/${userId}/${Date.now()}.${ext}`, file, { access: "public" });
+    const blob = await put(`logos/${userId}/${Date.now()}.${ext}`, file, { access: "public", contentType: file.type });
     return NextResponse.json({ url: blob.url });
   } catch (e) {
     console.error("[POST /api/upload]", e);

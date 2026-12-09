@@ -6,6 +6,15 @@ import { NextRequest, NextResponse } from "next/server";
 // C6 Bank Pix webhook — notificação de pagamento recebido
 // Body segue spec BACEN: { pix: [{ txid, endToEndId, valor, horario, pagador, infoPagador }] }
 export async function POST(req: NextRequest) {
+  const secret = process.env.PIX_WEBHOOK_SECRET;
+  if (secret) {
+    const authHeader = req.headers.get("authorization") ?? "";
+    const token = authHeader.startsWith("Bearer ") ? authHeader.slice(7) : authHeader;
+    if (token !== secret) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+  }
+
   let body: { pix?: { txid?: string; endToEndId?: string }[] };
   try {
     body = await req.json();

@@ -2,10 +2,19 @@ export const dynamic = "force-dynamic";
 import { NextRequest, NextResponse } from "next/server";
 import { Resend } from "resend";
 
+function escapeHtml(str: string): string {
+  return str
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
 export async function POST(req: NextRequest) {
   const resend = new Resend(process.env.RESEND_API_KEY);
   try {
-    const { name, email, company, phone, volume, msg } = await req.json() as {
+    const raw = await req.json() as {
       name: string;
       email: string;
       company: string;
@@ -13,6 +22,12 @@ export async function POST(req: NextRequest) {
       volume?: string;
       msg?: string;
     };
+    const name    = escapeHtml(raw.name    ?? "");
+    const email   = escapeHtml(raw.email   ?? "");
+    const company = escapeHtml(raw.company ?? "");
+    const phone   = raw.phone   ? escapeHtml(raw.phone)   : undefined;
+    const volume  = raw.volume  ? escapeHtml(raw.volume)  : undefined;
+    const msg     = raw.msg     ? escapeHtml(raw.msg)     : undefined;
 
     if (!name?.trim() || !email?.trim() || !company?.trim()) {
       return NextResponse.json({ error: "Campos obrigatórios ausentes." }, { status: 400 });

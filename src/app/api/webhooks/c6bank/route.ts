@@ -16,6 +16,15 @@ import { NextRequest, NextResponse } from "next/server";
  * }
  */
 export async function POST(req: NextRequest) {
+  const secret = process.env.PIX_WEBHOOK_SECRET;
+  if (secret) {
+    const authHeader = req.headers.get("authorization") ?? "";
+    const token = authHeader.startsWith("Bearer ") ? authHeader.slice(7) : authHeader;
+    if (token !== secret) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+  }
+
   try {
     const body = (await req.json()) as {
       external_id?: string;
